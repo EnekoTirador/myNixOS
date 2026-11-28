@@ -1,6 +1,7 @@
 { ... }: {
   flake.nixosModules.apps-gaming = { pkgs, ... }: {
     programs.steam.enable = true;
+    services.flatpak.enable = true;
 
     # Optimiza CPU/GPU mientras juegas (se activa por juego)
     programs.gamemode.enable = true;
