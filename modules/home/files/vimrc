@@ -1,0 +1,182 @@
+" ── ~/.vimrc ── Vim para scripts de bash. Un archivo, sin plugins. ────────────
+" Lo genera Home Manager desde ~/myNixOS/modules/home/files/vimrc (solo lectura).
+" Para cambiarlo: edita ese archivo y haz rebuild.
+"
+" Atajos (Espacio = <leader>):
+"   Espacio s  guardar          Espacio q  cerrar ventana    Espacio Q  salir
+"   Espacio c  ShellCheck       ]q / [q    aviso siguiente / anterior
+"   Espacio f  formatear (shfmt)
+"   Espacio p  pegar del portapapeles (copiar: cualquier y va al portapapeles)
+"   gcc        comentar línea   gc         comentar selección (visual)
+"   K          ayuda de la palabra (help para builtins de bash, man para el resto)
+"   Esc        quitar el resaltado de la búsqueda
+
+set encoding=utf-8
+scriptencoding utf-8
+filetype plugin indent on
+syntax enable
+let g:mapleader = "\<Space>"
+
+" ── Estado fuera del home: undo, swap e historial en ~/.local/state/vim ──────
+let s:state = (empty($XDG_STATE_HOME) ? $HOME . '/.local/state' : $XDG_STATE_HOME) . '/vim'
+silent! call mkdir(s:state . '/undo', 'p', 0700)
+silent! call mkdir(s:state . '/swap', 'p', 0700)
+set undofile
+let &undodir = s:state . '/undo//'
+let &directory = s:state . '/swap//'
+let &viminfofile = s:state . '/viminfo'
+set history=1000
+
+" ── Interfaz ─────────────────────────────────────────────────────────────────
+set number relativenumber cursorline
+set scrolloff=5 sidescrolloff=5
+set laststatus=2 showcmd
+set statusline=\ %f\ %m%r%=%y\ \ %l:%c\ \ %p%%\
+set mouse=a
+set belloff=all
+set shortmess+=I
+set splitbelow splitright
+set wildmenu wildmode=longest:full,full
+set listchars=tab:»\ ,trail:·,nbsp:␣
+
+" Cursor: barra al escribir, bloque en normal (kitty)
+let &t_SI = "\<Esc>[6 q"
+let &t_SR = "\<Esc>[4 q"
+let &t_EI = "\<Esc>[2 q"
+
+" ── Tema: habamax con el fondo transparente de kitty ─────────────────────────
+set termguicolors
+augroup MiTema
+  autocmd!
+  autocmd ColorScheme * highlight Normal guibg=NONE ctermbg=NONE
+        \ | highlight NonText guibg=NONE ctermbg=NONE
+        \ | highlight EndOfBuffer guibg=NONE ctermbg=NONE
+        \ | highlight LineNr guibg=NONE ctermbg=NONE
+        \ | highlight SignColumn guibg=NONE ctermbg=NONE
+augroup END
+silent! colorscheme habamax
+
+" ── Edición: 2 espacios ──────────────────────────────────────────────────────
+set expandtab shiftwidth=2 softtabstop=2 tabstop=2
+set autoindent
+set backspace=indent,eol,start
+set hidden autoread
+set nrformats-=octal
+set ignorecase smartcase incsearch hlsearch
+set updatetime=300 timeoutlen=500 ttimeoutlen=10
+
+" gcc / gc para comentar (paquete 'comment' incluido en Vim 9.1)
+silent! packadd! comment
+" % salta entre if/fi, do/done, case/esac
+packadd! matchit
+" :Man dentro de Vim
+runtime ftplugin/man.vim
+
+" ── Atajos generales ─────────────────────────────────────────────────────────
+nnoremap <silent> <Esc> <Cmd>nohlsearch<CR>
+nnoremap <leader>s <Cmd>update<CR>
+nnoremap <leader>q <Cmd>close<CR>
+nnoremap <leader>Q <Cmd>confirm qall<CR>
+xnoremap < <gv
+xnoremap > >gv
+nnoremap ]q <Cmd>cnext<CR>
+nnoremap [q <Cmd>cprevious<CR>
+
+" ── Portapapeles del sistema ─────────────────────────────────────────────────
+" El vim de nixpkgs no trae +clipboard, así que se usa wl-copy / wl-paste.
+if has('clipboard_working')
+  set clipboard=unnamedplus
+elseif executable('wl-copy')
+  function! s:CopiarAlSistema() abort
+    if v:event.operator !=# 'y' || v:event.regname !=# '' | return | endif
+    let l:job = job_start(['wl-copy'], {'in_io': 'pipe', 'out_io': 'null', 'err_io': 'null'})
+    call ch_sendraw(l:job, join(v:event.regcontents, "\n") . (v:event.regtype ==# 'V' ? "\n" : ''))
+    call ch_close_in(l:job)
+  endfunction
+  augroup MiPortapapeles
+    autocmd!
+    autocmd TextYankPost * call s:CopiarAlSistema()
+  augroup END
+  nnoremap <leader>p "=system('wl-paste --no-newline')<CR>p
+endif
+
+" ── Bash ─────────────────────────────────────────────────────────────────────
+" Los .sh sin shebang se resaltan como bash, no como sh
+let g:is_bash = 1
+
+" ShellCheck: Espacio c → lista de avisos (]q / [q para recorrerlos)
+function! s:ShellCheck() abort
+  if !executable('shellcheck')
+    echohl ErrorMsg | echo 'No encuentro shellcheck' | echohl None | return
+  endif
+  update
+  silent make!
+  redraw!
+  let l:n = len(getqflist())
+  if l:n
+    copen
+    wincmd p
+    echo 'ShellCheck: ' . l:n . ' aviso(s)'
+  else
+    cclose
+    echo 'ShellCheck: sin avisos'
+  endif
+endfunction
+
+" shfmt: Espacio f → formatea el archivo con el indentado actual (2)
+function! s:Shfmt() abort
+  if !executable('shfmt')
+    echohl ErrorMsg | echo 'No encuentro shfmt' | echohl None | return
+  endif
+  let l:lineas = getline(1, '$')
+  let l:salida = systemlist('shfmt -i ' . shiftwidth() . ' -ci', l:lineas)
+  if v:shell_error
+    echohl ErrorMsg | echo 'shfmt: ' . join(l:salida, ' ') | echohl None | return
+  endif
+  if l:salida ==# l:lineas | echo 'shfmt: ya estaba bien' | return | endif
+  let l:vista = winsaveview()
+  silent keepjumps call setline(1, l:salida)
+  if line('$') > len(l:salida)
+    silent keepjumps execute (len(l:salida) + 1) . ',$delete _'
+  endif
+  call winrestview(l:vista)
+endfunction
+
+" K: 'help read' para builtins y palabras clave de bash; man para comandos
+function! s:Ayuda(palabra) abort
+  if empty(a:palabra) | return | endif
+  let l:tipo = trim(system('bash -c ' . shellescape('type -t -- ' . shellescape(a:palabra))))
+  if l:tipo ==# 'builtin' || l:tipo ==# 'keyword'
+    let l:texto = systemlist('bash -c ' . shellescape('help -- ' . shellescape(a:palabra)))
+    new
+    setlocal buftype=nofile bufhidden=wipe noswapfile nobuflisted nonumber norelativenumber
+    call setline(1, l:texto)
+    setlocal nomodifiable
+    execute 'file [help ' . a:palabra . ']'
+    nnoremap <buffer> q <Cmd>close<CR>
+  else
+    execute 'Man' a:palabra
+  endif
+endfunction
+
+augroup MiBash
+  autocmd!
+  autocmd FileType sh setlocal makeprg=shellcheck\ -f\ gcc\ -x\ %:S
+        \ errorformat=%f:%l:%c:\ %trror:\ %m,%f:%l:%c:\ %tarning:\ %m,%f:%l:%c:\ %tote:\ %m
+  autocmd FileType sh nnoremap <buffer> <leader>c <Cmd>call <SID>ShellCheck()<CR>
+  autocmd FileType sh nnoremap <buffer> <leader>f <Cmd>call <SID>Shfmt()<CR>
+  autocmd FileType sh nnoremap <buffer> K <Cmd>call <SID>Ayuda(expand('<cword>'))<CR>
+augroup END
+
+" ── Al abrir y al guardar ────────────────────────────────────────────────────
+augroup MiArchivos
+  autocmd!
+  " Volver a donde estabas la última vez
+  autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line('$') && &filetype !~# 'commit'
+        \ | execute 'normal! g`"' | endif
+  " Quitar espacios al final de línea (menos en Markdown, donde significan salto)
+  autocmd BufWritePre * if &filetype !=# 'markdown' && &modifiable
+        \ | let s:v = winsaveview() | keeppatterns silent! %s/\s\+$//e | call winrestview(s:v) | endif
+  " Recargar si el archivo cambió fuera de Vim
+  autocmd FocusGained,BufEnter * if mode() !=# 'c' | silent! checktime | endif
+augroup END
