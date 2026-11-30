@@ -9,7 +9,7 @@
           user.name = "Eneko Tirador";
           user.email = "enekotiradorales@gmail.com";
           # El token de GitHub sigue en ~/.git-credentials (no se toca)
-          credential.helper = "store";
+          credential.helper = "cache --timeout=28800";
           pull.rebase = false;
         };
       };

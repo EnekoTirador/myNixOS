@@ -6,6 +6,7 @@
     import-tree.url = "github:vic/import-tree";
 
     wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
+    wrapper-modules.inputs.nixpkgs.follows = "nixpkgs";
 
     # Home Manager: gestiona la configuración del usuario (~/.config, dotfiles...)
     # Rama master = la que va con nixos-unstable.

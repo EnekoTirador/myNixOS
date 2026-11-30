@@ -137,42 +137,35 @@ NIX
   fi
   { echo "{ ... }: {"; echo "  flake.nixosModules.${CAMEL}Hardware ="; echo "$HW"; echo "  ;"; echo "}"; } > "$HDIR/hardware.nix"
 
-  # configuration.nix
-  local nv="" game=""
+  # logo de fastfetch (my.fastfetchLogo lo necesita)
+  if [ ! -f "$HDIR/fastfetch-logo.webp" ]; then
+    ask "Imagen para fastfetch (ruta a un .webp; vacío = la del portátil)" ""
+    cp "${REPLY_V:-modules/hosts/portatil/fastfetch-logo.webp}" "$HDIR/fastfetch-logo.webp" \
+      || die "No pude copiar la imagen de fastfetch."
+  fi
+
+  # configuration.nix (misma forma que sobremesa/portatil: perfil + extras)
+  local nv="" game="" kernel=""
   [ $USE_NV = 1 ]   && nv="      self.nixosModules.hardware-nvidia"$'\n'
   [ $USE_GAME = 1 ] && game="      self.nixosModules.apps-gaming"$'\n'
+  [ $USE_NV = 1 ]   && kernel="    # Kernel estable: el último puede ir por delante del driver de Nvidia"$'\n'"    boot.kernelPackages = lib.mkForce pkgs.linuxPackages;"$'\n\n'
   cat > "$HDIR/configuration.nix" <<NIX
 { self, ... }: {
   flake.nixosModules.${CAMEL}Configuration = { pkgs, lib, ... }: {
     imports = [
+      # Hardware de esta máquina
       self.nixosModules.${CAMEL}Hardware
-${nv}      self.nixosModules.core-nix
-      self.nixosModules.core-boot
-      self.nixosModules.core-locale
-      self.nixosModules.core-network
-      self.nixosModules.niri
-      self.nixosModules.desktop-sddm
-      self.nixosModules.desktop-theming
-      self.nixosModules.desktop-filesystems
-      self.nixosModules.service-docker
-      self.nixosModules.user-eko
-      self.nixosModules.home-manager
-      self.nixosModules.home-eko
-      self.nixosModules.apps-browsers
-      self.nixosModules.apps-terminal
-      self.nixosModules.apps-dev
-      self.nixosModules.apps-media
-      self.nixosModules.apps-productivity
-      self.nixosModules.apps-communication
-      self.nixosModules.apps-network
-      self.nixosModules.apps-system-tools
-      self.nixosModules.apps-cli-tools
+${nv}
+      # Sistema base + escritorio + apps comunes + docker
+      self.nixosModules.profile-workstation
 ${game}    ];
 
-    boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
-    networking.hostName = "$HNAME";
+${kernel}    networking.hostName = "$HNAME";
+    my.flakeName = "$HOST";
+    my.fastfetchLogo = ./fastfetch-logo.webp;
+${DISKS}
     system.stateVersion = "$SV";
-${DISKS}  };
+  };
 }
 NIX
 
@@ -200,55 +193,12 @@ build_and_apply(){
   esac
 }
 
-# ---------- repos de GitHub (vim; kitty lo gestiona Home Manager) ----------
-VIM_REPO="https://github.com/EnekoTirador/Vim"
-REPOS_CLONED=0
-
-clone_repo(){ # clone_repo URL DESTINO
-  local url="$1" dest="$2"
-  if [ -d "$dest/.git" ]; then
-    git -C "$dest" pull --ff-only -q && ok "$dest actualizado" || warn "No pude actualizar $dest"
-  else
-    if [ -e "$dest" ]; then
-      mv "$dest" "$dest.bak.$(date +%s)"
-      warn "Había algo en $dest; lo moví a $dest.bak.*"
-    fi
-    mkdir -p "$(dirname "$dest")"
-    git clone -q "$url" "$dest" && ok "$dest clonado" || { warn "Falló el clonado de $url"; return 1; }
-  fi
-}
-clone_repos(){
-  [ $DO_DOTS = 1 ] || return 0
-  # Kitty ya NO se clona: lo gestiona Home Manager (modules/home/kitty.nix)
-  confirm "¿Clonar tu repo de Vim desde GitHub?" s || return 0
-  local k=1 v=0
-  clone_repo "$VIM_REPO"   "$HOME/.vim"          && v=1
-  [ $k = 1 ] && [ $v = 1 ] && REPOS_CLONED=1
-  [ $k = 1 ] && KITTY_DONE=1 || KITTY_DONE=0
-  [ $v = 1 ] && VIM_DONE=1 || VIM_DONE=0
-}
-KITTY_DONE=1; VIM_DONE=0
-
 # ---------- dotfiles ----------
-# kitty, zsh, starship, git, fastfetch y el script de capturas los gestiona
+# kitty, zsh, starship, git, vim, fastfetch y las capturas los gestiona
 # Home Manager (modules/home/*.nix): se aplican solos con nixos-rebuild.
 install_dotfiles(){
   [ $DO_DOTS = 1 ] || return 0
   mkdir -p "$HOME/Pictures/Screenshots"
-  install_vim_plugins
-}
-install_vim_plugins(){
-  [ -f "$HOME/.vim/plugins.vim" ] || [ -f "$HOME/.vimrc" ] || return 0
-  command -v vim >/dev/null || { warn "vim aún no está instalado (aparecerá tras reiniciar/switch). Luego ejecuta: vim +PlugInstall +qall"; return; }
-  grep -rqs 'plug#begin' "$HOME/.vim" "$HOME/.vimrc" 2>/dev/null || return 0
-  confirm "¿Instalar plugins de vim (vim-plug + PlugInstall)?" s || return 0
-  local pl="$HOME/.vim/autoload/plug.vim"
-  if [ ! -f "$pl" ]; then
-    curl -fsSLo "$pl" --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim \
-      || { warn "No se pudo bajar vim-plug."; return; }
-  fi
-  vim -es -i NONE -c PlugInstall -c qa </dev/null >/dev/null 2>&1 || true
-  ok "Plugins de vim procesados"
 }
 
 # ---------- commit / push ----------
@@ -268,7 +218,6 @@ setup_git
 locate_repo
 create_host
 build_and_apply
-clone_repos
 install_dotfiles
 publish
 
