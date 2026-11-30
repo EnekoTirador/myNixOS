@@ -3,12 +3,13 @@
     users.users."eko" = {
       isNormalUser = true;
       description = "Eneko Tirador";
+      # docker y libvirtd los añaden sus propios módulos
       extraGroups = [
         "networkmanager"
         "wheel"
-        "docker"
       ];
-      packages = with pkgs; [ ];
+      # Zsh como shell de login (también en la TTY), no solo dentro de kitty
+      shell = pkgs.zsh;
     };
   };
 }

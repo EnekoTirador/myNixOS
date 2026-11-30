@@ -1,16 +1,16 @@
 # Configuración de Home Manager para el usuario eko.
 # Aquí va todo lo que vive en /home/eko: programas de usuario y sus dotfiles.
-{ ... }: {
+{ self, ... }: {
   flake.nixosModules.home-eko = { ... }: {
     home-manager.users.eko = { pkgs, ... }: {
       # Versión de Home Manager con la que se creó esta config.
       # Igual que system.stateVersion: NO la cambies aunque actualices.
       home.stateVersion = "26.05";
 
-      # Paquetes solo para tu usuario (de momento vacío; los de sistema
-      # siguen en modules/apps/*.nix como hasta ahora)
-      home.packages = with pkgs; [
-        (pkgs.callPackage ./_pkgs/helium.nix {  })
+      # Paquetes solo para tu usuario (los de sistema siguen en modules/apps/*.nix)
+      home.packages = [
+        # Navegador Helium, empaquetado en modules/pkgs/helium.nix
+        self.packages.${pkgs.stdenv.hostPlatform.system}.helium
       ];
 
       # ───────────────────────────────────────────────────────────────
