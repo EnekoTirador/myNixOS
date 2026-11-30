@@ -4,8 +4,8 @@
 # Este archivo AÑADE cosas al módulo home-eko (no hace falta importarlo en los
 # hosts): flake-parts junta todas las definiciones de nixosModules.home-eko.
 { ... }: {
-  flake.nixosModules.home-eko = { ... }: {
-    home-manager.users.eko = { pkgs, ... }: {
+  flake.nixosModules.home-eko = { config, ... }: {
+    home-manager.users.${config.my.user} = { pkgs, ... }: {
       programs.kitty = {
         enable = true;
 

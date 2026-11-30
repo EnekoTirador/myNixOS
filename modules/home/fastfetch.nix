@@ -1,17 +1,12 @@
 # Fastfetch: tu config.jsonc (igual en los dos PCs) y una foto distinta por PC.
-#   files/fastfetch.jsonc                → ~/.config/fastfetch/config.jsonc
-#   files/fastfetch-logo-sobremesa.webp  → ~/.config/fastfetch/logo.webp (sobremesa)
-#   files/fastfetch-logo-portatil.webp   → ~/.config/fastfetch/logo.webp (portátil)
+#   files/fastfetch.jsonc            → ~/.config/fastfetch/config.jsonc
+#   hosts/<pc>/fastfetch-logo.webp   → ~/.config/fastfetch/logo.webp
+# Cada host elige su foto con my.fastfetchLogo en su configuration.nix.
 { ... }: {
-  flake.nixosModules.home-eko = { ... }: {
-    home-manager.users.eko = { osConfig, ... }: {
+  flake.nixosModules.home-eko = { config, ... }: {
+    home-manager.users.${config.my.user} = { osConfig, ... }: {
       xdg.configFile."fastfetch/config.jsonc".source = ./files/fastfetch.jsonc;
-
-      # La foto se elige según el hostname del PC
-      xdg.configFile."fastfetch/logo.webp".source =
-        if osConfig.networking.hostName == "EkoPortatil"
-        then ./files/fastfetch-logo-portatil.webp
-        else ./files/fastfetch-logo-sobremesa.webp;
+      xdg.configFile."fastfetch/logo.webp".source = osConfig.my.fastfetchLogo;
     };
   };
 }

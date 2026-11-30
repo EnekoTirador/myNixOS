@@ -1,6 +1,6 @@
 { ... }: {
-  flake.nixosModules.user-eko = { pkgs, ... }: {
-    users.users."eko" = {
+  flake.nixosModules.user-eko = { config, pkgs, ... }: {
+    users.users.${config.my.user} = {
       isNormalUser = true;
       description = "Eneko Tirador";
       extraGroups = [

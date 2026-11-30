@@ -1,11 +1,11 @@
 { ... }:{
-    flake.nixosModules.service-virtualisation = { ... }: {
+    flake.nixosModules.service-virtualisation = { config, ... }: {
         programs.virt-manager.enable = true;
         virtualisation.libvirtd = {
             enable = true;
             qemu.swtpm.enable = true;
         };
         virtualisation.spiceUSBRedirection.enable = true;
-        users.users.eko.extraGroups = [ "libvirtd" ];
+        users.users.${config.my.user}.extraGroups = [ "libvirtd" ];
     };
 }

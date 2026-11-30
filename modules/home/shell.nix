@@ -3,8 +3,8 @@
 # Autosugerencias, resaltado de sintaxis y autocompletado siguen viniendo del
 # sistema (modules/apps/terminal.nix), igual que antes.
 { ... }: {
-  flake.nixosModules.home-eko = { ... }: {
-    home-manager.users.eko = { config, ... }: {
+  flake.nixosModules.home-eko = { config, ... }: {
+    home-manager.users.${config.my.user} = { config, osConfig, ... }: {
       programs.zsh = {
         enable = true;
 
@@ -23,15 +23,9 @@
         setOptions = [ "INTERACTIVE_COMMENTS" ];
 
         initContent = ''
-          # rebuild: aplica la config del host en el que estés
+          # rebuild: aplica la config de este PC (su nombre viene de my.flakeName)
           rebuild() {
-            local h
-            case "$(hostname)" in
-              EkoSobremesa) h=sobremesa ;;
-              EkoPortatil)  h=myMachine ;;
-              *) echo "Host desconocido: $(hostname)"; return 1 ;;
-            esac
-            sudo nixos-rebuild switch --flake ~/myNixOS#"$h"
+            sudo nixos-rebuild switch --flake ~/myNixOS#${osConfig.my.flakeName}
           }
 
           # Fastfetch al abrir la terminal (no dentro de nix-shell)

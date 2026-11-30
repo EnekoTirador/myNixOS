@@ -1,8 +1,8 @@
 # Git gestionado por Home Manager → genera ~/.config/git/config
 # (sustituye a ~/.gitconfig, que se aparta a ~/.gitconfig.old)
 { ... }: {
-  flake.nixosModules.home-eko = { ... }: {
-    home-manager.users.eko = { ... }: {
+  flake.nixosModules.home-eko = { config, ... }: {
+    home-manager.users.${config.my.user} = { ... }: {
       programs.git = {
         enable = true;
         settings = {

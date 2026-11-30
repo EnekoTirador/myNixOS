@@ -1,9 +1,5 @@
 { ... }: {
-  flake.nixosModules.service-docker = { pkgs, ... }: {
+  flake.nixosModules.service-docker = { ... }: {
     virtualisation.docker.enable = true;
-
-    environment.systemPackages = with pkgs; [
-      docker
-    ];
   };
 }

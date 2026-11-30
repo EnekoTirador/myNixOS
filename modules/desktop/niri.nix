@@ -5,6 +5,9 @@
       enable = true;
       package = self.packages.${pkgs.stdenv.hostPlatform.system}.myNiri;
     };
+
+    # Necesario para que niri ejecute apps X11 (Steam, Proton...) en los dos PCs
+    environment.systemPackages = [ pkgs.xwayland-satellite ];
   };
 
   perSystem = { pkgs, lib, self', ... }: {
@@ -141,10 +144,10 @@
           "XF86MonBrightnessUp".spawn-sh = "brightnessctl set 5%+";
 
           # Captura de pantalla completa
-          "Print".spawn-sh = "grim - | tee ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | wl-copy";
+          "Print".spawn-sh = lib.getExe self'.packages.screenshot-full;
           # Captura de un área seleccionada
-          "Shift+Print".spawn-sh = "/home/eko/.local/bin/screenshot-clipboard.sh";
-          "Mod+Ctrl+S".spawn-sh = "/home/eko/.local/bin/screenshot-clipboard.sh";
+          "Shift+Print".spawn-sh = lib.getExe self'.packages.screenshot-area;
+          "Mod+Ctrl+S".spawn-sh = lib.getExe self'.packages.screenshot-area;
           # Captura de área + anotar con swappy
           "Ctrl+Print".spawn-sh = "grim -g \"$(slurp)\" - | swappy -f -";
 

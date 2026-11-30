@@ -11,7 +11,6 @@
       slurp
       # Anotar capturas
       swappy
-      # Bloqueo de pantalla
       # Monitor de sistema
       btop
       # Info del sistema

@@ -5,39 +5,11 @@
       self.nixosModules.sobremesaHardware
       self.nixosModules.hardware-nvidia
 
-      # Núcleo del sistema
-      self.nixosModules.core-nix
-      self.nixosModules.core-boot
-      self.nixosModules.core-locale
-      self.nixosModules.core-network
+      # Sistema base + escritorio + apps comunes + docker
+      self.nixosModules.profile-workstation
 
-      # Escritorio
-      self.nixosModules.niri
-      self.nixosModules.desktop-sddm
-      self.nixosModules.desktop-theming
-      self.nixosModules.desktop-filesystems
-
-      # Servicios
-      self.nixosModules.service-docker
+      # Extras de este PC
       self.nixosModules.service-virtualisation
-
-      # Usuario
-      self.nixosModules.user-eko
-
-      # Home Manager (config de /home/eko)
-      self.nixosModules.home-manager
-      self.nixosModules.home-eko
-
-      # Apps, por categoría
-      self.nixosModules.apps-browsers
-      self.nixosModules.apps-terminal
-      self.nixosModules.apps-dev
-      self.nixosModules.apps-media
-      self.nixosModules.apps-productivity
-      self.nixosModules.apps-communication
-      self.nixosModules.apps-network
-      self.nixosModules.apps-system-tools
-      self.nixosModules.apps-cli-tools
       self.nixosModules.apps-gaming
     ];
 
@@ -45,6 +17,8 @@
     boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
 
     networking.hostName = "EkoSobremesa";
+    my.flakeName = "sobremesa";
+    my.fastfetchLogo = ./fastfetch-logo.webp;
     fileSystems."/mnt/juegos" = {
       device = "/dev/disk/by-uuid/d00b3179-d9ea-435b-8d2b-5a0dccddeb0f";
       fsType = "btrfs";

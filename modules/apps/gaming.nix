@@ -10,8 +10,6 @@
     programs.gamescope.enable = true;
 
     environment.systemPackages = with pkgs; [
-      # Necesario para que niri ejecute apps X11 (Steam, Proton)
-      xwayland-satellite
       # Overlay con FPS, temperaturas y uso de GPU
       mangohud
       # Audio
