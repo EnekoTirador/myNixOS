@@ -13,6 +13,9 @@
     # Permite ejecutar binarios dinámicos genéricos (Mason, npm, etc.)
     programs.nix-ld.enable = true;
 
+    # Credenciales de git/ssh por terminal, sin ventana emergente
+    programs.ssh.enableAskPassword = false;
+
     nixpkgs.config.allowUnfree = true;
   };
 }
