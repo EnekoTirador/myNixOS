@@ -8,9 +8,8 @@
         settings = {
           user.name = "Eneko Tirador";
           user.email = "enekotiradorales@gmail.com";
-          # El token de GitHub se recuerda 8 horas en memoria (no en disco).
-          # Si te lo pide, pégalo desde KeePassXC.
-          credential.helper = "cache --timeout=28800";
+          # El token de GitHub sigue en ~/.git-credentials (no se toca)
+          credential.helper = "store";
           pull.rebase = false;
         };
       };

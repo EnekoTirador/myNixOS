@@ -1,9 +1,13 @@
 { ... }: {
-  flake.nixosModules.apps-terminal = { ... }: {
-    # kitty y starship los instala y configura Home Manager
-    # (modules/home/kitty.nix y modules/home/shell.nix)
+  flake.nixosModules.apps-terminal = { pkgs, ... }: {
+    environment.systemPackages = with pkgs; [
+      # Terminal (niri lo lanza con Mod+Return)
+      kitty
+      # Diseño de prompt
+      starship
+    ];
 
-    # Zsh a nivel de sistema: hace falta para usarlo como shell de login
+    # Zsh
     programs.zsh = {
       enable = true;
       enableCompletion = true;

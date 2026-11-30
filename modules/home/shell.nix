@@ -23,11 +23,15 @@
         setOptions = [ "INTERACTIVE_COMMENTS" ];
 
         initContent = ''
-          # rebuild: aplica la config de este PC. Las configs del flake se
-          # llaman igual que el hostname (EkoPortatil, EkoSobremesa), así que
-          # nixos-rebuild elige la buena solo.
+          # rebuild: aplica la config del host en el que estés
           rebuild() {
-            sudo nixos-rebuild switch --flake ~/myNixOS "$@"
+            local h
+            case "$(hostname)" in
+              EkoSobremesa) h=sobremesa ;;
+              EkoPortatil)  h=myMachine ;;
+              *) echo "Host desconocido: $(hostname)"; return 1 ;;
+            esac
+            sudo nixos-rebuild switch --flake ~/myNixOS#"$h"
           }
 
           # Fastfetch al abrir la terminal (no dentro de nix-shell)

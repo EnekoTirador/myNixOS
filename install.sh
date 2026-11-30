@@ -46,8 +46,17 @@ setup_git(){
   n="$(git config --global user.name || true)"; e="$(git config --global user.email || true)"
   if [ -z "$n" ]; then ask "Nombre para los commits" "Eneko Tirador"; git config --global user.name "$REPLY_V"; fi
   if [ -z "$e" ]; then ask "Email para los commits" ""; [ -n "$REPLY_V" ] && git config --global user.email "$REPLY_V"; fi
-  # El credential helper lo pone Home Manager (modules/home/git.nix: cache 8h).
-  # Hasta el primer build, git pedirá el token de GitHub (está en KeePassXC).
+  if ! git config --global credential.helper >/dev/null; then
+    echo "  Para hacer push a GitHub necesitas un token (guardado en KeePassXC)."
+    echo "  1) cache (lo recuerda 8h en memoria, más seguro)"
+    echo "  2) store (lo guarda en texto plano en ~/.git-credentials)"
+    echo "  3) ninguno"
+    ask "Opción" "1"
+    case "$REPLY_V" in
+      1) git config --global credential.helper 'cache --timeout=28800';;
+      2) git config --global credential.helper store;;
+    esac
+  fi
   ok "git listo"
 }
 
@@ -78,19 +87,10 @@ create_host(){
   done
   HOST="$REPLY_V"; CAMEL="$(camel "$HOST")"; HDIR="modules/hosts/$HOST"
   if [ -d "$HDIR" ]; then
-    if confirm "$HDIR ya existe. ¿Reutilizarlo sin regenerar?" s; then
-      HNAME="$(grep -oP 'networking\.hostName\s*=\s*"\K[^"]+' "$HDIR/configuration.nix" | head -1)"
-      [ -n "$HNAME" ] || die "No encuentro networking.hostName en $HDIR/configuration.nix"
-      ok "Se reutiliza $HDIR (config $HNAME)"; return
-    fi
+    confirm "$HDIR ya existe. ¿Reutilizarlo sin regenerar?" s && { ok "Se reutiliza $HDIR"; return; }
     confirm "¿Sobrescribir?" n || die "Cancelado."
   fi
-  while :; do
-    ask "Hostname de la máquina (también será el nombre de la config del flake)" "Eko$(echo "${HOST:0:1}" | tr a-z A-Z)${HOST:1}"
-    [[ "$REPLY_V" =~ ^[A-Za-z][A-Za-z0-9-]*$ ]] && break
-    warn "Hostname inválido (letras, números y guiones)."
-  done
-  HNAME="$REPLY_V"
+  ask "Hostname de la máquina" "Eko$(echo "${HOST:0:1}" | tr a-z A-Z)${HOST:1}"; HNAME="$REPLY_V"
 
   SV="26.05"
   if [ -r /etc/nixos/configuration.nix ]; then
@@ -122,10 +122,8 @@ create_host(){
 
   # default.nix
   cat > "$HDIR/default.nix" <<NIX
-# El nombre de la config = el hostname, así \`nixos-rebuild switch --flake ~/myNixOS\`
-# elige la de este PC solo.
 { self, inputs, ... }: {
-  flake.nixosConfigurations.$HNAME = inputs.nixpkgs.lib.nixosSystem {
+  flake.nixosConfigurations.$HOST = inputs.nixpkgs.lib.nixosSystem {
     modules = [ self.nixosModules.${CAMEL}Configuration ];
   };
 }
@@ -148,17 +146,32 @@ NIX
   flake.nixosModules.${CAMEL}Configuration = { pkgs, lib, ... }: {
     imports = [
       self.nixosModules.${CAMEL}Hardware
-${nv}      self.nixosModules.profile-workstation
+${nv}      self.nixosModules.core-nix
+      self.nixosModules.core-boot
+      self.nixosModules.core-locale
+      self.nixosModules.core-network
+      self.nixosModules.niri
+      self.nixosModules.desktop-sddm
+      self.nixosModules.desktop-theming
+      self.nixosModules.desktop-filesystems
+      self.nixosModules.service-docker
+      self.nixosModules.user-eko
+      self.nixosModules.home-manager
+      self.nixosModules.home-eko
+      self.nixosModules.apps-browsers
+      self.nixosModules.apps-terminal
+      self.nixosModules.apps-dev
+      self.nixosModules.apps-media
+      self.nixosModules.apps-productivity
+      self.nixosModules.apps-communication
+      self.nixosModules.apps-network
+      self.nixosModules.apps-system-tools
+      self.nixosModules.apps-cli-tools
 ${game}    ];
 
     boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
     networking.hostName = "$HNAME";
     system.stateVersion = "$SV";
-
-    # Monitores de niri (mira los nombres con \`niri msg outputs\`), ej:
-    # my.niri.outputs."DP-1" = { mode = "1920x1080@60.000"; scale = 1; };
-    # Foto de fastfetch: copia una imagen a $HDIR/fastfetch-logo.webp y descomenta:
-    # my.fastfetch.logo = ./fastfetch-logo.webp;
 ${DISKS}  };
 }
 NIX
@@ -167,7 +180,7 @@ NIX
   grep -qxF result .gitignore 2>/dev/null || echo result >> .gitignore
   git add -A
   ok "Host '$HOST' creado en $HDIR y añadido a git"
-  warn "Si tienes varios monitores, ponlos en my.niri.outputs de $HDIR/configuration.nix (nombres con 'niri msg outputs')."
+  warn "modules/desktop/niri.nix tiene los monitores de 'sobremesa' (HDMI-A-1, DP-2, DP-3). Revisa con 'niri msg outputs' si tu PC es distinto."
 }
 
 # ---------- build ----------
@@ -175,15 +188,15 @@ build_and_apply(){
   [ $DO_BUILD = 1 ] || { warn "Se omite el build (--no-build)."; return; }
   [ -z "$TEST" ] || { info "(test) se omite nixos-rebuild"; return; }
   info "Comprobando la config (build, sin activar)..."
-  sudo nixos-rebuild build --flake ".#$HNAME" || die "El build falló. Corrige el error y vuelve a ejecutar (reutiliza el host existente)."
+  sudo nixos-rebuild build --flake ".#$HOST" || die "El build falló. Corrige el error y vuelve a ejecutar (reutiliza el host existente)."
   ok "Build correcto"
   echo "  1) boot   (se activa al reiniciar, lo más seguro)"
   echo "  2) switch (se activa ya)"
   echo "  3) nada"
   ask "Opción" "1"
   case "$REPLY_V" in
-    1) sudo nixos-rebuild boot   --flake ".#$HNAME" && NEED_REBOOT=1;;
-    2) sudo nixos-rebuild switch --flake ".#$HNAME";;
+    1) sudo nixos-rebuild boot   --flake ".#$HOST" && NEED_REBOOT=1;;
+    2) sudo nixos-rebuild switch --flake ".#$HOST";;
   esac
 }
 
@@ -211,14 +224,18 @@ clone_repos(){
   local k=1 v=0
   clone_repo "$VIM_REPO"   "$HOME/.vim"          && v=1
   [ $k = 1 ] && [ $v = 1 ] && REPOS_CLONED=1
-  # ~/.vimrc NO se enlaza aquí: lo pone Home Manager (modules/home/vim.nix)
+  # Si el repo de vim trae un .vimrc en la raíz, vim lo necesita en ~/.vimrc
+  if [ $v = 1 ] && [ -f "$HOME/.vim/.vimrc" ]; then
+    [ -e "$HOME/.vimrc" ] && [ ! -L "$HOME/.vimrc" ] && mv "$HOME/.vimrc" "$HOME/.vimrc.bak"
+    ln -sf "$HOME/.vim/.vimrc" "$HOME/.vimrc" && ok "~/.vimrc -> ~/.vim/.vimrc"
+  fi
   [ $k = 1 ] && KITTY_DONE=1 || KITTY_DONE=0
   [ $v = 1 ] && VIM_DONE=1 || VIM_DONE=0
 }
 KITTY_DONE=1; VIM_DONE=0
 
 # ---------- dotfiles ----------
-# kitty, zsh, starship, git, fastfetch y vim (~/.vimrc) los gestiona
+# kitty, zsh, starship, git, fastfetch y el script de capturas los gestiona
 # Home Manager (modules/home/*.nix): se aplican solos con nixos-rebuild.
 install_dotfiles(){
   [ $DO_DOTS = 1 ] || return 0
@@ -265,9 +282,9 @@ ok "Terminado."
 cat <<MSG
 Recuerda manualmente:
   • Iconos/apps: si alguna falta (ej. OBS), revisa el .desktop.
-  • Monitores: ajusta my.niri.outputs en $HDIR/configuration.nix si no coinciden.
+  • Monitores: ajusta 'outputs' en modules/desktop/niri.nix si no coinciden.
   • Steam: añade tu disco de juegos desde Steam > Ajustes > Almacenamiento.
   • Token de GitHub: está en KeePassXC.
-  • Siguientes cambios:  rebuild   (= sudo nixos-rebuild switch --flake ~/myNixOS)
+  • Siguientes cambios:  sudo nixos-rebuild switch --flake ~/myNixOS#$HOST
 MSG
 if [ "$NEED_REBOOT" = 1 ] && [ -z "$TEST" ] && confirm "¿Reiniciar ahora?" n; then sudo reboot; fi
