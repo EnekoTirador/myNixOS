@@ -224,11 +224,6 @@ clone_repos(){
   local k=1 v=0
   clone_repo "$VIM_REPO"   "$HOME/.vim"          && v=1
   [ $k = 1 ] && [ $v = 1 ] && REPOS_CLONED=1
-  # Si el repo de vim trae un .vimrc en la raíz, vim lo necesita en ~/.vimrc
-  if [ $v = 1 ] && [ -f "$HOME/.vim/.vimrc" ]; then
-    [ -e "$HOME/.vimrc" ] && [ ! -L "$HOME/.vimrc" ] && mv "$HOME/.vimrc" "$HOME/.vimrc.bak"
-    ln -sf "$HOME/.vim/.vimrc" "$HOME/.vimrc" && ok "~/.vimrc -> ~/.vim/.vimrc"
-  fi
   [ $k = 1 ] && KITTY_DONE=1 || KITTY_DONE=0
   [ $v = 1 ] && VIM_DONE=1 || VIM_DONE=0
 }
