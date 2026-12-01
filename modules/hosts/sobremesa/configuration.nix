@@ -19,6 +19,12 @@
     networking.hostName = "EkoSobremesa";
     my.flakeName = "sobremesa";
     my.fastfetchLogo = ./fastfetch-logo.webp;
+    my.sddmTheme = "astronaut-astronaut";
+    my.sddmBackground = ./sddm-fondo.jpg;
+    my.sddmAstronautConfig = {
+      PartialBlur = "false";
+    };
+
     fileSystems."/mnt/juegos" = {
       device = "/dev/disk/by-uuid/d00b3179-d9ea-435b-8d2b-5a0dccddeb0f";
       fsType = "btrfs";

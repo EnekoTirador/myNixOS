@@ -12,6 +12,11 @@
     networking.hostName = "EkoPortatil";
     my.flakeName = "portatil";
     my.fastfetchLogo = ./fastfetch-logo.webp;
+    my.sddmTheme = "astronaut-astronaut";
+    my.sddmBackground = ./sddm-fondo.jpg;
+    my.sddmAstronautConfig = {
+      PartialBlur = "false";
+    };
 
     system.stateVersion = "26.05";
   };
