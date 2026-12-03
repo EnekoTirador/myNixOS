@@ -18,7 +18,6 @@ confirm(){ # confirm "pregunta" s|n
   read -r -p "$1 [$( [ "$d" = s ] && echo S/n || echo s/N )]: " a || a=""
   a="${a:-$d}"; [[ "$a" =~ ^[sSyY] ]]
 }
-camel(){ echo "$1" | sed -E 's/-([a-z0-9])/\U\1/g'; }
 
 DO_BUILD=1; DO_DOTS=1
 for a in "$@"; do case "$a" in
@@ -85,7 +84,7 @@ create_host(){
     [[ "$REPLY_V" =~ ^[a-z][a-z0-9-]*$ ]] && break
     warn "ID inválido."
   done
-  HOST="$REPLY_V"; CAMEL="$(camel "$HOST")"; HDIR="modules/hosts/$HOST"
+  HOST="$REPLY_V"; HDIR="modules/hosts/$HOST"
   if [ -d "$HDIR" ]; then
     confirm "$HDIR ya existe. ¿Reutilizarlo sin regenerar?" s && { ok "Se reutiliza $HDIR"; return; }
     confirm "¿Sobrescribir?" n || die "Cancelado."
@@ -120,22 +119,13 @@ create_host(){
 
   mkdir -p "$HDIR"
 
-  # default.nix
-  cat > "$HDIR/default.nix" <<NIX
-{ self, inputs, ... }: {
-  flake.nixosConfigurations.$HOST = inputs.nixpkgs.lib.nixosSystem {
-    modules = [ self.nixosModules.${CAMEL}Configuration ];
-  };
-}
-NIX
-
   # hardware.nix (envuelto como módulo flake-parts)
   if [ -n "$TEST" ]; then
     HW='{ config, lib, pkgs, modulesPath, ... }: { }'
   else
     HW="$(nixos-generate-config --show-hardware-config)" || die "nixos-generate-config falló."
   fi
-  { echo "{ ... }: {"; echo "  flake.nixosModules.${CAMEL}Hardware ="; echo "$HW"; echo "  ;"; echo "}"; } > "$HDIR/hardware.nix"
+  { echo "{ ... }: {"; echo "  flake.nixosModules.host-$HOST ="; echo "$HW"; echo "  ;"; echo "}"; } > "$HDIR/hardware.nix"
 
   # logo de fastfetch (my.fastfetchLogo lo necesita)
   if [ ! -f "$HDIR/fastfetch-logo.webp" ]; then
@@ -144,27 +134,27 @@ NIX
       || die "No pude copiar la imagen de fastfetch."
   fi
 
-  # configuration.nix (misma forma que sobremesa/portatil: perfil + extras)
-  local nv="" game="" kernel=""
+  # default.nix (misma forma que sobremesa/portatil: perfil + extras).
+  # modules/hosts/hosts.nix crea el nixosConfiguration solo a partir de la carpeta.
+  local nv="" game=""
   [ $USE_NV = 1 ]   && nv="      self.nixosModules.hardware-nvidia"$'\n'
   [ $USE_GAME = 1 ] && game="      self.nixosModules.apps-gaming"$'\n'
-  [ $USE_NV = 1 ]   && kernel="    # Kernel estable: el último puede ir por delante del driver de Nvidia"$'\n'"    boot.kernelPackages = lib.mkForce pkgs.linuxPackages;"$'\n\n'
-  cat > "$HDIR/configuration.nix" <<NIX
+  cat > "$HDIR/default.nix" <<NIX
 { self, ... }: {
-  flake.nixosModules.${CAMEL}Configuration = { pkgs, lib, ... }: {
+  flake.nixosModules.host-$HOST = { ... }: {
     imports = [
-      # Hardware de esta máquina
-      self.nixosModules.${CAMEL}Hardware
-${nv}
       # Sistema base + escritorio + apps comunes + docker
       self.nixosModules.profile-workstation
-${game}    ];
+${nv}${game}    ];
 
-${kernel}    networking.hostName = "$HNAME";
-    my.flakeName = "$HOST";
+    networking.hostName = "$HNAME";
+
     my.fastfetchLogo = ./fastfetch-logo.webp;
+
+    # Monitores (nombres de 'niri msg outputs'). Vacío = automático.
+    my.monitors = { };
 ${DISKS}
-    system.stateVersion = "$SV";
+    system.stateVersion = "$SV"; # NO cambiar
   };
 }
 NIX
@@ -173,7 +163,7 @@ NIX
   grep -qxF result .gitignore 2>/dev/null || echo result >> .gitignore
   git add -A
   ok "Host '$HOST' creado en $HDIR y añadido a git"
-  warn "modules/desktop/niri.nix tiene los monitores de 'sobremesa' (HDMI-A-1, DP-2, DP-3). Revisa con 'niri msg outputs' si tu PC es distinto."
+  warn "Monitores: si quieres fijar resolución/posición, rellena my.monitors en $HDIR/default.nix (nombres de 'niri msg outputs')."
 }
 
 # ---------- build ----------
@@ -194,7 +184,7 @@ build_and_apply(){
 }
 
 # ---------- dotfiles ----------
-# kitty, zsh, starship, git, vim, fastfetch y las capturas los gestiona
+# foot, zsh, starship, git, vim, fastfetch y las capturas los gestiona
 # Home Manager (modules/home/*.nix): se aplican solos con nixos-rebuild.
 install_dotfiles(){
   [ $DO_DOTS = 1 ] || return 0
@@ -226,7 +216,7 @@ ok "Terminado."
 cat <<MSG
 Recuerda manualmente:
   • Iconos/apps: si alguna falta (ej. OBS), revisa el .desktop.
-  • Monitores: ajusta 'outputs' en modules/desktop/niri.nix si no coinciden.
+  • Monitores: ajusta my.monitors en modules/hosts/$HOST/default.nix.
   • Steam: añade tu disco de juegos desde Steam > Ajustes > Almacenamiento.
   • Token de GitHub: está en KeePassXC.
   • Siguientes cambios:  sudo nixos-rebuild switch --flake ~/myNixOS#$HOST

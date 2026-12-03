@@ -45,7 +45,7 @@ width           = 820
 default_view    = "all"
 show_icons      = true
 sort_by_usage   = true
-pinned          = ["firefox", "kitty", "steam", "virt-manager"]
+pinned          = ["firefox", "foot", "steam", "virt-manager"]
 
 [shell.window_switcher]
 style        = "carousel"

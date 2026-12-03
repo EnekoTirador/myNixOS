@@ -1,5 +1,8 @@
 { ... }: {
-  flake.nixosModules.hardware-nvidia = { config, ... }: {
+  flake.nixosModules.hardware-nvidia = { config, pkgs, ... }: {
+    # Kernel estable: el último puede ir por delante del driver de Nvidia
+    boot.kernelPackages = pkgs.linuxPackages;
+
     services.xserver.videoDrivers = [ "nvidia" ];
     hardware.graphics.enable = true;
     hardware.graphics.enable32Bit = true;

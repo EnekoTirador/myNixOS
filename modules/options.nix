@@ -10,11 +10,27 @@
       };
       flakeName = lib.mkOption {
         type = lib.types.str;
-        description = "Nombre de la config de este PC en el flake (lo usa rebuild).";
+        description = "Nombre de la config de este PC en el flake (lo usa rebuild). Se pone solo: es el nombre de la carpeta en modules/hosts/.";
       };
       fastfetchLogo = lib.mkOption {
         type = lib.types.path;
         description = "Imagen de fastfetch de este PC.";
+      };
+      monitors = lib.mkOption {
+        description = ''
+          Monitores de este PC para niri (nombres de `niri msg outputs`).
+          Vacío = niri los configura solo.
+          Ejemplo: { "DP-2" = { mode = "1920x1080@180.003"; x = 1920; }; }
+        '';
+        default = { };
+        type = lib.types.attrsOf (lib.types.submodule {
+          options = {
+            mode = lib.mkOption { type = lib.types.str; description = "Resolución@Hz."; };
+            scale = lib.mkOption { type = lib.types.number; default = 1; description = "Escala."; };
+            x = lib.mkOption { type = lib.types.int; default = 0; description = "Posición horizontal."; };
+            y = lib.mkOption { type = lib.types.int; default = 0; description = "Posición vertical."; };
+          };
+        });
       };
     };
   };
