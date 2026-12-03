@@ -16,6 +16,18 @@
         type = lib.types.path;
         description = "Imagen de fastfetch de este PC.";
       };
+      theme = {
+        cursor = {
+          name = lib.mkOption { type = lib.types.str; description = "Nombre del tema de cursor."; };
+          package = lib.mkOption { type = lib.types.package; description = "Paquete del tema de cursor."; };
+          size = lib.mkOption { type = lib.types.int; description = "Tamaño del cursor."; };
+        };
+        font = {
+          name = lib.mkOption { type = lib.types.str; description = "Fuente principal (terminal, login)."; };
+          package = lib.mkOption { type = lib.types.package; description = "Paquete de la fuente."; };
+          size = lib.mkOption { type = lib.types.int; description = "Tamaño de la fuente."; };
+        };
+      };
       monitors = lib.mkOption {
         description = ''
           Monitores de este PC para niri (nombres de `niri msg outputs`).

@@ -10,6 +10,9 @@
     nix.gc.dates = "weekly";
     nix.gc.options = "--delete-older-than 14d";
 
+    # Deduplica /nix/store: los archivos idénticos se guardan una sola vez
+    nix.settings.auto-optimise-store = true;
+
     # Permite ejecutar binarios dinámicos genéricos (Mason, npm, etc.)
     programs.nix-ld.enable = true;
 

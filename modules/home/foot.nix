@@ -1,14 +1,15 @@
 # Foot gestionado por Home Manager (sustituye a kitty). Sin modo servidor.
 { ... }: {
   flake.nixosModules.home-eko = { config, ... }: {
-    home-manager.users.${config.my.user} = { pkgs, ... }: {
+    home-manager.users.${config.my.user} = { osConfig, pkgs, ... }: {
       programs.foot = {
         enable = true;
         server.enable = false;
         settings = {
           main = {
             shell = "zsh";
-            font = "JetBrainsMono Nerd Font:size=12";
+            # Fuente: se cambia en desktop/theming.nix
+            font = "${osConfig.my.theme.font.name}:size=${toString osConfig.my.theme.font.size}";
             pad = "14x14";
             term = "xterm-256color";   # TERM estándar para SSH
           };

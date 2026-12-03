@@ -28,13 +28,14 @@
               click-method = "clickfinger";
             };
           };
+          # Cursor: se cambia en desktop/theming.nix
           cursor = {
-            xcursor-theme = "catppuccin-mocha-mauve-cursors";
-            xcursor-size = 24;
+            xcursor-theme = config.my.theme.cursor.name;
+            xcursor-size = config.my.theme.cursor.size;
           };
           environment = {
-            XCURSOR_THEME = "catppuccin-mocha-mauve-cursors";
-            XCURSOR_SIZE = "24";
+            XCURSOR_THEME = config.my.theme.cursor.name;
+            XCURSOR_SIZE = toString config.my.theme.cursor.size;
           };
 
           layout = {

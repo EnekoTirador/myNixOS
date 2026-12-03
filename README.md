@@ -12,6 +12,7 @@ Cualquier `.nix` dentro de `modules/` se carga solo: no hay que registrarlo en n
 | Apps instaladas en todos los PCs        | `modules/apps/<categoría>.nix`                  |
 | Qué grupos de apps lleva cada PC        | `modules/profiles/*.nix` (común) o el host      |
 | Atajos, input y aspecto de niri         | `modules/desktop/niri.nix`                      |
+| Cursor y fuente (tema y tamaño)         | `modules/desktop/theming.nix`                   |
 | Barra/launcher (Noctalia)               | `modules/desktop/noctalia.toml`                 |
 | Pantalla de login                       | `modules/desktop/sddm.nix` + `my.sddm*` en el host |
 | Arranque, idioma, red, ajustes de Nix   | `modules/core/*.nix`                            |

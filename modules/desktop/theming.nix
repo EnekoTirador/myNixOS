@@ -1,10 +1,27 @@
+# Cursor y fuente de todo el sistema. Se cambian SOLO aquí:
+# niri, foot y la pantalla de login (temas catppuccin) leen estos valores.
+# Un PC concreto puede cambiarlos en su default.nix (p. ej. my.theme.cursor.size = 32;).
 { ... }: {
-  flake.nixosModules.desktop-theming = { pkgs, ... }: {
-    environment.systemPackages = with pkgs; [
-      # Tema de cursor (lo usa niri.nix vía xcursor-theme)
-      catppuccin-cursors.mochaMauve
-      # Fuente con iconos, usada en foot y en el resto del escritorio
-      nerd-fonts.jetbrains-mono
-    ];
-  };
+  flake.nixosModules.desktop-theming = { config, lib, pkgs, ... }:
+    let
+      tema = config.my.theme;
+    in {
+      my.theme = {
+        cursor = {
+          name = lib.mkDefault "catppuccin-mocha-mauve-cursors";
+          package = lib.mkDefault pkgs.catppuccin-cursors.mochaMauve;
+          size = lib.mkDefault 24;
+        };
+        font = {
+          name = lib.mkDefault "JetBrainsMono Nerd Font";
+          package = lib.mkDefault pkgs.nerd-fonts.jetbrains-mono;
+          size = lib.mkDefault 12;
+        };
+      };
+
+      environment.systemPackages = [
+        tema.cursor.package
+        tema.font.package
+      ];
+    };
 }
