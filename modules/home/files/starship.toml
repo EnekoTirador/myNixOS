@@ -6,40 +6,40 @@ format = """
 
 [username]
 show_always = true
-style_user = "bold #E6E6E6"
-style_root = "bold #6E6E6E"
+style_user = "bold #cba6f7"
+style_root = "bold #f38ba8"
 format = "[$user]($style)"
 
 [hostname]
 ssh_only = false
-style = "bold #A8A8A8"
+style = "bold #b4befe"
 format = "[$hostname]($style)"
 
 [directory]
-style = "bold #FFFFFF"
+style = "bold #89b4fa"
 truncation_length = 3
 truncation_symbol = "…/"
 format = "[\uf07c $path]($style)[$read_only]($read_only_style) "
 
 [git_branch]
 symbol = "\ue0a0 "
-style = "bold #CCCCCC"
+style = "bold #a6e3a1"
 format = "[$symbol$branch]($style) "
 
 [git_status]
-style = "#B4B4B4"
+style = "#f9e2af"
 format = '([$all_status$ahead_behind]($style) )'
 
 [nix_shell]
 symbol = "\uf313 "
-style = "bold #999999"
+style = "bold #94e2d5"
 format = '[$symbol$state]($style) '
 
 [cmd_duration]
 min_time = 2000
-style = "#8C8C8C"
+style = "#fab387"
 format = "[⏱ $duration]($style) "
 
 [character]
-success_symbol = "[❯](bold #CCCCCC)"
-error_symbol = "[❯](bold #6E6E6E)"
+success_symbol = "[❯](bold #cba6f7)"
+error_symbol = "[❯](bold #f38ba8)"
