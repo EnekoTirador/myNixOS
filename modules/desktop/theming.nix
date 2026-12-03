@@ -19,9 +19,9 @@
         };
       };
 
+      fonts.packages = [ tema.font.package ];   # fontconfig solo ve las fuentes de aquí
       environment.systemPackages = [
         tema.cursor.package
-        tema.font.package
       ];
     };
 }
