@@ -15,6 +15,9 @@
       # Usa el MISMO nixpkgs que el sistema (no descarga otro distinto)
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # File manager Luciole
+    luciole.url = "github:noctalia-dev/luciole";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake
