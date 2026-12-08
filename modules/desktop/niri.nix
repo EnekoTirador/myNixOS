@@ -43,6 +43,20 @@
             focus-ring = [];
           };
           outputs = monitores;
+
+          # Workspaces fijos del 1 al 7 EN CADA MONITOR: niri los mantiene aunque
+          # estén vacíos, así cada barra muestra siempre 1 2 3 4 5 6 7.
+          # Niri no deja repetir nombres, así que se llaman "<monitor>-<n>"
+          # (p. ej. "DP-2-3"); la barra enseña solo el número. Sin my.monitors
+          # (portátil) se crean "1".."7" en la única pantalla.
+          # A partir del 8 siguen siendo dinámicos.
+          workspaces =
+            let numeros = map toString (lib.range 1 7);
+            in if config.my.monitors == { }
+              then lib.genAttrs numeros (_: null)
+              else lib.listToAttrs (lib.concatMap (monitor:
+                map (n: lib.nameValuePair "${monitor}-${n}" { open-on-output = monitor; }) numeros
+              ) (lib.attrNames config.my.monitors));
           window-rules = [
             {
               matches = [ { app-id = "^foot$"; } ];
