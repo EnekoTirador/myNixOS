@@ -5,10 +5,10 @@
       # Sistema base + escritorio + apps comunes + docker
       self.nixosModules.profile-workstation
 
-      # Extras de este PC
-      self.nixosModules.hardware-nvidia
-      self.nixosModules.service-virtualisation
-      self.nixosModules.apps-gaming
+      # Extras de este PC (modules/extras/)
+      self.nixosModules.extras-nvidia
+      self.nixosModules.extras-vms
+      self.nixosModules.extras-gaming
     ];
 
     networking.hostName = "EkoSobremesa";

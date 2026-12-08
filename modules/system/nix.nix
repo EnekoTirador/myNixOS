@@ -1,5 +1,5 @@
 { ... }: {
-  flake.nixosModules.core-nix = { pkgs, ... }: {
+  flake.nixosModules.system-nix = { pkgs, ... }: {
     nix.settings.experimental-features = [
       "nix-command"
       "flakes"

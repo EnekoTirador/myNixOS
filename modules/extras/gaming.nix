@@ -1,5 +1,6 @@
+# Extras: solo para los PCs que lo importan en su default.nix.
 { ... }: {
-  flake.nixosModules.apps-gaming = { pkgs, ... }: {
+  flake.nixosModules.extras-gaming = { pkgs, ... }: {
     programs.steam.enable = true;
     services.flatpak.enable = true;
 

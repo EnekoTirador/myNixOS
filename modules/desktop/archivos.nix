@@ -1,5 +1,5 @@
 { inputs, ... }: {
-  flake.nixosModules.desktop-filesystems = { config, pkgs, ... }: {
+  flake.nixosModules.desktop-archivos = { config, pkgs, ... }: {
     imports = [ inputs.luciole.nixosModules.default ];
 
     # Gestor de archivos

@@ -1,7 +1,7 @@
 # Foot gestionado por Home Manager (sustituye a kitty). Sin modo servidor.
 #
 # Look: Catppuccin Mocha con acento malva, a juego con el cursor y la
-# pantalla de login (desktop/theming.nix, desktop/sddm.nix).
+# pantalla de login (desktop/entorno.nix, desktop/sddm.nix).
 # Fondo translúcido con desenfoque (niri >= 26.04 lo pinta solo).
 { ... }: {
   flake.nixosModules.home-eko = { config, ... }: {
@@ -22,7 +22,7 @@
           settings = {
             main = {
               shell = "zsh";
-              # Fuente: se cambia en desktop/theming.nix
+              # Fuente: se cambia en desktop/entorno.nix
               font = "${osConfig.my.theme.font.name}:size=${toString osConfig.my.theme.font.size}";
               pad = "18x14 center";        # margen interior, texto centrado
               term = "xterm-256color";     # TERM estándar para SSH

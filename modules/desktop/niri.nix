@@ -28,7 +28,7 @@
               click-method = "clickfinger";
             };
           };
-          # Cursor: se cambia en desktop/theming.nix
+          # Cursor: se cambia en desktop/entorno.nix
           cursor = {
             xcursor-theme = config.my.theme.cursor.name;
             xcursor-size = config.my.theme.cursor.size;

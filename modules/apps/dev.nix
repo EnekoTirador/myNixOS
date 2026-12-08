@@ -1,5 +1,6 @@
+# Programación y contenedores.
 { ... }: {
-  flake.nixosModules.apps-dev = { pkgs, ... }: {
+  flake.nixosModules.apps-dev = { config, pkgs, ... }: {
     environment.systemPackages = with pkgs; [
       # Texto
       vim
@@ -14,5 +15,9 @@
       # Menú git en la terminal
       lazygit
     ];
+
+    # ── Docker ────────────────────────────────────────────────
+    virtualisation.docker.enable = true;
+    users.users.${config.my.user}.extraGroups = [ "docker" ];
   };
 }

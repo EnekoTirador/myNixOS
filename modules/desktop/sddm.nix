@@ -22,7 +22,7 @@
         package = pkgs.catppuccin-sddm.override {
           flavor = sabor;
           accent = color;
-          font = config.my.theme.font.name;          # desktop/theming.nix
+          font = config.my.theme.font.name;          # desktop/entorno.nix
           fontSize = toString config.my.theme.font.size;
           background = if hayFondo then "${fondo}" else null;
         };

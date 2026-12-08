@@ -101,7 +101,7 @@ create_host(){
   GPU="$(lspci 2>/dev/null | grep -iE 'vga|3d' || true)"
   [ -n "$GPU" ] && echo "  GPU detectada: $GPU"
   NV=n; echo "$GPU" | grep -qi nvidia && NV=s
-  USE_NV=0; confirm "¿Usar driver Nvidia (módulo hardware-nvidia)?" "$NV" && USE_NV=1
+  USE_NV=0; confirm "¿Usar driver Nvidia (módulo extras-nvidia)?" "$NV" && USE_NV=1
   USE_GAME=0; confirm "¿Instalar módulo de gaming (Steam, gamemode, gamescope)?" n && USE_GAME=1
 
   # discos extra
@@ -137,8 +137,8 @@ create_host(){
   # default.nix (misma forma que sobremesa/portatil: perfil + extras).
   # modules/hosts/hosts.nix crea el nixosConfiguration solo a partir de la carpeta.
   local nv="" game=""
-  [ $USE_NV = 1 ]   && nv="      self.nixosModules.hardware-nvidia"$'\n'
-  [ $USE_GAME = 1 ] && game="      self.nixosModules.apps-gaming"$'\n'
+  [ $USE_NV = 1 ]   && nv="      self.nixosModules.extras-nvidia"$'\n'
+  [ $USE_GAME = 1 ] && game="      self.nixosModules.extras-gaming"$'\n'
   cat > "$HDIR/default.nix" <<NIX
 { self, ... }: {
   flake.nixosModules.host-$HOST = { ... }: {

@@ -1,11 +1,14 @@
+# Cursor, fuente y bluetooth del escritorio.
+#
 # Cursor y fuente de todo el sistema. Se cambian SOLO aquí:
 # niri, foot y la pantalla de login (temas catppuccin) leen estos valores.
 # Un PC concreto puede cambiarlos en su default.nix (p. ej. my.theme.cursor.size = 32;).
 { ... }: {
-  flake.nixosModules.desktop-theming = { config, lib, pkgs, ... }:
+  flake.nixosModules.desktop-entorno = { config, lib, pkgs, ... }:
     let
       tema = config.my.theme;
     in {
+      # ── Cursor y fuente ─────────────────────────────────────
       my.theme = {
         cursor = {
           name = lib.mkDefault "catppuccin-mocha-mauve-cursors";
@@ -23,5 +26,11 @@
       environment.systemPackages = [
         tema.cursor.package
       ];
+
+      # ── Bluetooth (widget de la barra de Noctalia) ──────────
+      hardware.bluetooth = {
+        enable = true;
+        powerOnBoot = true;
+      };
     };
 }
