@@ -1,0 +1,212 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Noctalia v5 · myNixOS · estilo "pixel"
+#  Barra sólida pegada arriba, sin cápsulas ni esquinas redondeadas,
+#  colores Gruvbox fijos y fuente pixelada (Departure Mono).
+#  Se activa en noctalia.nix (estilo = "pixel"); "isla" vuelve a la de antes.
+#
+#  Sobremesa (nombres de Niri):
+#    HDMI-A-1 izquierda · DP-2 centro (barra completa) · DP-3 derecha
+#  El portátil (eDP-1) no casa con ninguna regla de monitor y usa la barra completa.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Shell ────────────────────────────────────────────────────────────────────
+
+[shell]
+font_family         = "DepartureMono Nerd Font"   # se instala en desktop/entorno.nix
+corner_radius_scale = 0.0                         # todo en esquina recta
+time_format         = "{:%H:%M}"
+date_format         = "%A, %B %d"
+lang                = "en"
+telemetry_enabled   = false
+niri_overview_type_to_launch_enabled = true   # en el overview de Niri, escribir lanza apps
+
+[shell.animation]
+enabled = true
+speed   = 1.15
+
+[shell.shadow]
+direction = "down"
+alpha     = 0.45
+
+[shell.panel]
+transparency_mode        = "glass"
+borders                  = true
+border_color             = "outline_variant"
+shadow                   = true
+launcher_placement       = "floating"
+launcher_position        = "center"
+clipboard_placement      = "floating"
+control_center_placement = "floating"
+session_placement        = "floating"
+wallpaper_placement      = "floating"
+
+[shell.launcher]
+layout          = "full"
+width           = 820
+default_view    = "all"
+show_icons      = true
+sort_by_usage   = true
+pinned          = ["firefox", "foot", "steam", "virt-manager"]
+
+[shell.window_switcher]
+style        = "carousel"
+mru          = true
+show_caption = true
+
+# ── Tema ─────────────────────────────────────────────────────────────────────
+# Paleta fija (no cambia con el fondo).
+# Otras incluidas: Ayu, Catppuccin, Dracula, Eldritch, Kanagawa, Noctalia, Nord,
+#                  Rosé Pine, Tokyo-Night
+
+[theme]
+mode            = "dark"
+source          = "builtin"
+builtin         = "Gruvbox"
+pure_black_dark = false
+
+# ── Fondo de pantalla ────────────────────────────────────────────────────────
+
+[wallpaper]
+enabled               = true
+fill_mode             = "crop"
+transition            = ["fade", "disc", "honeycomb", "vortex", "pixel"]
+transition_duration   = 1200
+edge_smoothness       = 0.4
+sync_transitions      = true
+directory             = ""             # vacío = tu carpeta de Imágenes (XDG Pictures)
+
+[wallpaper.automation]
+enabled          = false        # ponlo a true para cambiar de fondo solo
+interval_seconds = 1800
+order            = "random"
+
+# ── Notificaciones y OSD ─────────────────────────────────────────────────────
+
+[notification]
+enable_daemon         = true
+group_by_app          = true
+background_opacity    = 0.92
+border                = true
+border_color          = "primary"
+follow_focused_output = true
+offset_x              = 16
+offset_y              = 12
+
+[osd]
+position              = "bottom_center"
+background_opacity    = 0.92
+border                = true
+border_color          = "primary"
+follow_focused_output = true
+
+[osd.kinds]
+lock_keys = false
+
+# ── Pantalla de bloqueo ──────────────────────────────────────────────────────
+
+[lockscreen]
+enabled             = true
+blurred_desktop     = true
+transition          = ["disc", "honeycomb"]
+transition_duration = 900
+blur_intensity      = 0.7
+tint_intensity      = 0.35
+
+# ── Monitor de sistema ───────────────────────────────────────────────────────
+
+[system.monitor]
+enabled          = true
+cpu_poll_seconds = 2.0
+gpu_poll_seconds = 2.0
+
+# ── Barra ────────────────────────────────────────────────────────────────────
+
+[bar.main]
+position           = "top"
+thickness          = 28
+background_opacity = 1.0       # sólida
+compositor_blur    = false
+border_width       = 0.0         # sin borde
+radius             = 0
+concave_edge_corners = false
+margin_edge        = 8         # flotante: separada 8 px del borde de arriba
+margin_ends        = "15%"     # centrada: deja un 15% libre a cada lado (súbelo para estrecharla)
+padding            = 12
+widget_spacing     = 18
+font_scale         = 1.0
+shadow             = false
+reserve_space      = true
+capsule            = false
+capsule_radius     = 0.0
+
+start  = ["workspaces", "active_window"]
+center = ["media"]              # lo que suena (sale solo si hay algo reproduciéndose)
+end    = ["cpu", "ram", "volume", "network", "tray", "notifications", "battery", "clock", "session"]   # battery solo sale en el portátil
+
+# Monitores laterales del sobremesa: barra mínima
+[bar.main.monitor.izquierda]
+match  = "HDMI-A-1"
+start  = ["workspaces"]
+center = ["active_window"]
+end    = ["clock"]
+
+[bar.main.monitor.derecha]
+match  = "DP-3"
+start  = ["workspaces"]
+center = ["active_window"]
+end    = ["clock"]
+
+# ── Widgets ──────────────────────────────────────────────────────────────────
+
+# Un cuadrado por workspace: el actual en amarillo, los que tienen ventanas
+# en amarillo oscuro y los vacíos casi invisibles. Colores Gruvbox en hex
+# porque el "primary" de la paleta Gruvbox de Noctalia es beige, no amarillo. (Noctalia solo pinta el icono de la
+# app en el estilo "focus_hint", y ahí los demás salen como puntos.)
+[widget.workspaces]
+style              = "regular"
+show_labels        = true
+focused_color      = "#fabd2f"   # amarillo
+occupied_color     = "#b57614"   # amarillo oscuro
+empty_color        = "#3c3836"   # gris del fondo
+urgent_color       = "#fb4934"   # rojo
+capsule_radius     = 0.0
+active_pill_size   = 1.0         # mismo tamaño que el resto: todos cuadrados
+inactive_pill_size = 1.0
+
+[widget.media]
+max_length   = 300
+title_scroll = "on_hover"
+
+[widget.active_window]
+max_length   = 320
+title_scroll = "on_hover"
+
+# Fecha y hora juntas: "Wed 26 Aug 20:10"
+[widget.clock]
+format         = "{:%a %d %b %H:%M}"
+tooltip_format = "{:%A, %B %d, %Y}"
+
+[widget.cpu]
+type            = "sysmon"
+stat            = "cpu_usage"
+visualization   = "none"
+label_min_width = 0
+
+[widget.ram]
+type            = "sysmon"
+stat            = "ram_used"
+visualization   = "none"
+label_min_width = 0
+
+[widget.notifications]
+hide_when_no_unread = false
+
+[widget.tray]
+drawer = true
+
+[widget.network]
+show_label = false
+
+[widget.session]
+capsule_fill       = "error_container"
+capsule_foreground = "on_error_container"

@@ -16,13 +16,21 @@
           size = lib.mkDefault 24;
         };
         font = {
-          name = lib.mkDefault "JetBrainsMono Nerd Font";
-          package = lib.mkDefault pkgs.nerd-fonts.jetbrains-mono;
+          name = lib.mkDefault "DepartureMono Nerd Font";   # antes: "JetBrainsMono Nerd Font"
+          package = lib.mkDefault pkgs.nerd-fonts.departure-mono;   # antes: pkgs.nerd-fonts.jetbrains-mono
           size = lib.mkDefault 12;
         };
       };
 
       fonts.packages = [ tema.font.package ];   # fontconfig solo ve las fuentes de aquí
+
+      # La misma fuente para todas las apps (GTK, Qt, navegador…), no solo
+      # terminal y login: es la que eligen cuando piden "monospace", "sans" o "serif".
+      fonts.fontconfig.defaultFonts = {
+        monospace = [ tema.font.name ];
+        sansSerif = [ tema.font.name ];
+        serif     = [ tema.font.name ];
+      };
       environment.systemPackages = [
         tema.cursor.package
       ];

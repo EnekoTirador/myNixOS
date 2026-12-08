@@ -19,7 +19,7 @@ Cualquier `.nix` dentro de `modules/` se carga solo: no hay que registrarlo en n
 | Atajos, input y aspecto de niri         | `modules/desktop/niri.nix`                      |
 | Cursor, fuente y bluetooth              | `modules/desktop/entorno.nix`                   |
 | Gestor de archivos (Luciole), portales, pendrives | `modules/desktop/archivos.nix`        |
-| Barra/launcher (Noctalia)               | `modules/desktop/noctalia.toml`                 |
+| Barra/launcher (Noctalia)               | `modules/desktop/noctalia*.toml` (cuál se usa: `estilo` en `noctalia.nix`) |
 | Pantalla de login                       | `modules/desktop/sddm.nix` + `my.sddm*` en el host |
 | Dotfiles (zsh, foot, git, vim…)         | `modules/home/*.nix` y `modules/home/files/`    |
 | Opciones propias `my.*`                 | `modules/options.nix`                           |
