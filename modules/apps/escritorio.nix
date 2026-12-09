@@ -16,14 +16,10 @@
       imv
       # Grabar pantalla
       obs-studio
-      # Sonidos ambientales
-      blanket
 
       # ── Productividad ───────────────────────────────────────
       # Suite ofimática
       libreoffice
-      # Gestor de tareas
-      planify
       # Gestor de contraseñas
       keepassxc
       # Lector de PDF
