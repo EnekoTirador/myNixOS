@@ -20,6 +20,11 @@
       # ── Productividad ───────────────────────────────────────
       # Suite ofimática
       libreoffice
+<<<<<<< HEAD
+=======
+      # Gestor de contraseñas
+      keepassxc
+>>>>>>> 7dab0a660a60921bb32065a2b8de1ce3c5175a1c
       # Lector de PDF
       zathura
 
