@@ -41,8 +41,15 @@
           layout = {
             gaps = 12;
             focus-ring = [];
+            background-color = "transparent";
           };
           outputs = monitores;
+          layer-rules = [
+            {
+              matches = [ { namespace = "^noctalia-wallpaper"; } ];
+              place-within-backdrop = true;
+            }
+          ];
 
           # Workspaces fijos del 1 al 7 EN CADA MONITOR: niri los mantiene aunque
           # estén vacíos, así cada barra muestra siempre 1 2 3 4 5 6 7.
