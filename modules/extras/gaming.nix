@@ -15,6 +15,10 @@
       mangohud
       # Audio
       pulseaudio
+      # Launcher battle.net
+      lutris
+      # Necesario para lutris para usar proton
+      umu-launcher
     ];
   };
 }
