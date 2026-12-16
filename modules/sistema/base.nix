@@ -44,6 +44,7 @@
     users.users.${config.my.user} = {
       isNormalUser = true;
       description = "Eneko Tirador";
+      shell = pkgs.zsh;   # zsh para todo: Consola, SSH, TTY
       extraGroups = [
         "networkmanager"
         "wheel"
