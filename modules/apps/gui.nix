@@ -7,7 +7,7 @@
   flake.nixosModules.apps-gui = { pkgs, ... }: {
     environment.systemPackages = with pkgs; [
       vivaldi       # web browser
-      vesktop       # Discord
+      (discord.override { withOpenASAR = true;})       # Messages
       obs-studio    # screen recording
       libreoffice   # office suite
     ];
