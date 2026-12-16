@@ -11,6 +11,7 @@
 
     environment.systemPackages = with pkgs; [
       mangohud     # FPS and temperature overlay
+      lutris       # Games outside of Steam (WoW)
       pulseaudio   # audio commands (pactl)
     ];
   };
