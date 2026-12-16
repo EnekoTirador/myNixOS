@@ -16,6 +16,7 @@
     profile-desktop = { ... }: {
       imports = with self.nixosModules; [
         niri
+        desktop-plasma   # prueba de KDE: quitar esta línea para volver a solo niri
         desktop-sddm
         desktop-entorno
         desktop-archivos

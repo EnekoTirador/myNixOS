@@ -130,7 +130,7 @@
         services.displayManager.sddm = {
           enable = true;
           wayland.enable = false;
-          package = pkgs.kdePackages.sddm;
+          package = lib.mkDefault pkgs.kdePackages.sddm;   # mkDefault: Plasma también lo define (es el mismo)
           theme = tema.name;
           extraPackages = [ tema.package ];
         };
