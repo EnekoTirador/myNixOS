@@ -1,7 +1,10 @@
-# Shell y herramientas de terminal / sistema.
+# ══════════════════════════════════════════════════════════════
+#  Terminal
+#  Zsh and command-line tools.
+#  Your user's zsh config is in home/shell.nix.
+# ══════════════════════════════════════════════════════════════
 { ... }: {
   flake.nixosModules.apps-terminal = { pkgs, ... }: {
-    # Zsh
     programs.zsh = {
       enable = true;
       enableCompletion = true;
@@ -10,36 +13,25 @@
     };
 
     environment.systemPackages = with pkgs; [
-      # ── CLI ─────────────────────────────────────────────────
-      # Ver files en formato tree
-      tree
-      # Descargar archivos
+      # ── Files ───────────────────────────────────────────────
+      tree           # folders as a tree
+      bat            # cat with colors
+      glow           # render .md
+      fd             # find files
+      ripgrep        # search text (rg)
+      fzf            # fuzzy finder
+      unzip
+      p7zip
+
+      # ── Network ─────────────────────────────────────────────
       wget
       curl
-      # Visualizar archivos de programación
-      bat
-      # Unzip
-      unzip
-      # Compresión de archivos
-      p7zip
-      # Búsqueda de texto en archivos
-      ripgrep
-      # Búsqueda de archivos
-      fd
-      # Buscador difuso
-      fzf
-      # Visualizar .md
-      glow
-      # Paquete para el killall
-      psmisc
 
-      # ── Sistema ─────────────────────────────────────────────
-      # Portapapeles desde la terminal (wl-copy / wl-paste)
-      wl-clipboard
-      # Monitor de sistema
-      btop
-      # Info del sistema
-      fastfetch
+      # ── System ──────────────────────────────────────────────
+      btop           # system monitor
+      fastfetch      # system info
+      psmisc         # killall, pstree, fuser
+      wl-clipboard   # wl-copy / wl-paste
     ];
   };
 }

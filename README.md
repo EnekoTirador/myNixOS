@@ -1,66 +1,67 @@
 # myNixOS
 
-Config de NixOS de mis PCs: GNOME, rama estable de NixOS (26.11) y Home Manager.
-Cualquier `.nix` dentro de `modules/` se carga solo: no hay que registrarlo en ningún sitio.
+NixOS config for my PCs: GNOME, stable NixOS (26.11) and Home Manager.
+Every `.nix` file inside `modules/` is loaded automatically: no need to register it anywhere.
 
-## Cómo está organizado
+## Layout
 
 ```
+flake.nix                 inputs: NixOS 26.11, Home Manager, flake-parts
 modules/
-├── perfiles.nix          qué lleva cada PC (base, escritorio, apps)
-├── opciones.nix          opciones propias my.* (usuario, logo, fondo, tema)
-├── sistemas.nix          arquitecturas del flake
-├── sistema/              lo básico de cualquier PC
-│   ├── base.nix            arranque, idioma, teclado, red, bluetooth, usuario
-│   └── nix.nix             flakes, limpieza automática, nix-ld, unfree
-├── escritorio/           lo gráfico
-│   ├── gnome.nix           GNOME + GDM, apps de GNOME que se quitan, extensiones
-│   ├── apariencia.nix      cursor y fuente de todo el sistema
-│   └── archivos.nix        Luciole, papelera, pendrives
-├── apps/                 programas del sistema
-│   ├── terminal.nix        zsh y herramientas de terminal
-│   ├── graficas.nix        navegador, multimedia, ofimática…
-│   └── programacion.nix    editores, compiladores, git, Docker
-├── extras/               solo en los PCs que los importan
+├── profiles.nix          what each PC gets
+├── options.nix           custom my.* options (user, logo, wallpaper, theme)
+├── systems.nix           x86_64-linux
+├── system/
+│   ├── base.nix            boot, language, keyboard, user
+│   └── nix.nix             flakes, automatic cleanup, unfree
+├── desktop/
+│   ├── gnome.nix           GNOME + GDM, removed GNOME apps, extensions
+│   └── theme.nix           cursor and font
+├── apps/
+│   ├── terminal.nix        zsh and terminal tools
+│   ├── gui.nix             Firefox, Vesktop, OBS, LibreOffice
+│   └── dev.nix             VS Code, vim, git, Docker…
+├── extras/               only on the PCs that import them
 │   ├── nvidia.nix
-│   ├── juegos.nix          Steam, Flatpak, gamemode, gamescope
-│   └── maquinas-virtuales.nix
-├── usuario/              tu /home (Home Manager)
-│   ├── gnome.nix           ajustes de GNOME: fondo, cursor, teclado, extensiones
-│   ├── shell.nix           zsh + starship + función rebuild
-│   ├── git.nix · vim.nix · fastfetch.nix
-│   └── files/              dotfiles tal cual (vimrc, starship.toml…)
-└── equipos/              un PC por carpeta
-    ├── sobremesa/          default.nix, hardware.nix, fondo, logo
+│   ├── gaming.nix          Steam, gamemode, gamescope, Flatpak
+│   └── vms.nix             virt-manager
+├── home/                 your /home (Home Manager)
+│   ├── home-manager.nix
+│   ├── gnome.nix           wallpaper, dark theme, keyboard, touchpad, extensions
+│   ├── shell.nix           zsh, starship and `rebuild`
+│   ├── vim.nix · git.nix · fastfetch.nix
+│   └── files/              dotfiles as-is (vimrc, starship.toml, fastfetch)
+└── hosts/                one PC per folder
+    ├── sobremesa/          default.nix, hardware.nix, wallpaper, logo
     └── portatil/
 ```
 
-## Dónde se edita cada cosa
+## Where to change things
 
-| Quiero cambiar…                                  | Archivo                               |
-|--------------------------------------------------|---------------------------------------|
-| Algo SOLO de un PC (discos, fondo, extras)        | `modules/equipos/<pc>/default.nix`    |
-| Hardware detectado de un PC                       | `modules/equipos/<pc>/hardware.nix` (generado) |
-| Instalar o quitar un programa                     | `modules/apps/*.nix`                  |
-| Quitar o recuperar apps de GNOME                  | `modules/escritorio/gnome.nix`        |
-| Ajustes de GNOME (tema oscuro, botones, touchpad) | `modules/usuario/gnome.nix`           |
-| Cursor y fuente                                   | `modules/escritorio/apariencia.nix`   |
-| Arranque, idioma, red, usuario                    | `modules/sistema/base.nix`            |
-| Qué lleva cada PC                                 | `modules/perfiles.nix`                |
+| I want to change…                                 | File                                 |
+|---------------------------------------------------|--------------------------------------|
+| Something ONLY for one PC (disks, wallpaper, extras) | `modules/hosts/<pc>/default.nix`  |
+| Detected hardware of a PC                         | `modules/hosts/<pc>/hardware.nix` (generated) |
+| Install or remove a program                       | `modules/apps/*.nix`                 |
+| Remove or bring back GNOME apps                   | `modules/desktop/gnome.nix`          |
+| GNOME settings (theme, buttons, touchpad, wallpaper) | `modules/home/gnome.nix`          |
+| Cursor and font                                   | `modules/desktop/theme.nix`          |
+| Boot, language, keyboard, user                    | `modules/system/base.nix`            |
+| What each PC gets                                 | `modules/profiles.nix`               |
 
 ## PCs
 
-| Carpeta     | Hostname     | Extras                                    |
-|-------------|--------------|-------------------------------------------|
-| `portatil`  | EkoPortatil  | —                                         |
-| `sobremesa` | EkoSobremesa | Nvidia, juegos, máquinas virtuales        |
+| Folder      | Hostname     | Extras                         |
+|-------------|--------------|--------------------------------|
+| `portatil`  | EkoPortatil  | —                              |
+| `sobremesa` | EkoSobremesa | Nvidia, gaming, VMs            |
 
-Añadir un PC: `bash install.sh` en el PC nuevo (crea `modules/equipos/<pc>/`).
+Add a PC: run `bash install.sh` on the new PC (creates `modules/hosts/<pc>/`).
 
-## Comandos
+## Commands
 
-- `rebuild` → aplica la config de este PC.
-- `nix flake check` → comprueba que todo evalúa antes de aplicar.
-- `nix flake update` → actualiza paquetes dentro de la versión estable (luego `rebuild`).
-- Pasar a la siguiente versión estable (cada mayo y noviembre): cambiar `26.11` en
-  `flake.nix` (nixpkgs y home-manager), `nix flake update` y `rebuild`.
+- `rebuild` → apply this PC's config.
+- `nix flake check` → check everything evaluates before applying.
+- `nix flake update` → update packages within the stable release (then `rebuild`).
+- Move to the next stable release (every May and November): change `26.11` in
+  `flake.nix` (nixpkgs and home-manager), `nix flake update` and `rebuild`.

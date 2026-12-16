@@ -1,15 +1,20 @@
-# Driver de Nvidia. Solo en los PCs que lo importan.
+# ══════════════════════════════════════════════════════════════
+#  Nvidia
+#  Proprietary driver. Only on the PCs that import it.
+# ══════════════════════════════════════════════════════════════
 { ... }: {
   flake.nixosModules.extras-nvidia = { config, pkgs, ... }: {
-    # Kernel estable: el último puede ir por delante del driver de Nvidia
+    # Stable kernel: the latest one is sometimes ahead of the driver
     boot.kernelPackages = pkgs.linuxPackages;
 
     services.xserver.videoDrivers = [ "nvidia" ];
-    hardware.graphics.enable = true;
-    hardware.graphics.enable32Bit = true;
+    hardware.graphics = {
+      enable = true;
+      enable32Bit = true;   # 32-bit games
+    };
     hardware.nvidia = {
       modesetting.enable = true;
-      open = true;  # false si la gráfica es anterior a la serie GTX 16xx / RTX 20xx
+      open = true;   # false if the GPU is older than GTX 16xx / RTX 20xx
       package = config.boot.kernelPackages.nvidiaPackages.stable;
     };
   };
