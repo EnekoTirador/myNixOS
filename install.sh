@@ -84,7 +84,7 @@ create_host(){
     [[ "$REPLY_V" =~ ^[a-z][a-z0-9-]*$ ]] && break
     warn "ID inválido."
   done
-  HOST="$REPLY_V"; HDIR="modules/hosts/$HOST"
+  HOST="$REPLY_V"; HDIR="modules/equipos/$HOST"
   if [ -d "$HDIR" ]; then
     confirm "$HDIR ya existe. ¿Reutilizarlo sin regenerar?" s && { ok "Se reutiliza $HDIR"; return; }
     confirm "¿Sobrescribir?" n || die "Cancelado."
@@ -125,34 +125,32 @@ create_host(){
   else
     HW="$(nixos-generate-config --show-hardware-config)" || die "nixos-generate-config falló."
   fi
-  { echo "{ ... }: {"; echo "  flake.nixosModules.host-$HOST ="; echo "$HW"; echo "  ;"; echo "}"; } > "$HDIR/hardware.nix"
+  { echo "{ ... }: {"; echo "  flake.nixosModules.equipo-$HOST ="; echo "$HW"; echo "  ;"; echo "}"; } > "$HDIR/hardware.nix"
 
   # logo de fastfetch (my.fastfetchLogo lo necesita)
   if [ ! -f "$HDIR/fastfetch-logo.webp" ]; then
     ask "Imagen para fastfetch (ruta a un .webp; vacío = la del portátil)" ""
-    cp "${REPLY_V:-modules/hosts/portatil/fastfetch-logo.webp}" "$HDIR/fastfetch-logo.webp" \
+    cp "${REPLY_V:-modules/equipos/portatil/fastfetch-logo.webp}" "$HDIR/fastfetch-logo.webp" \
       || die "No pude copiar la imagen de fastfetch."
   fi
 
   # default.nix (misma forma que sobremesa/portatil: perfil + extras).
-  # modules/hosts/hosts.nix crea el nixosConfiguration solo a partir de la carpeta.
+  # modules/equipos/equipos.nix crea el nixosConfiguration solo a partir de la carpeta.
   local nv="" game=""
   [ $USE_NV = 1 ]   && nv="      self.nixosModules.extras-nvidia"$'\n'
-  [ $USE_GAME = 1 ] && game="      self.nixosModules.extras-gaming"$'\n'
+  [ $USE_GAME = 1 ] && game="      self.nixosModules.extras-juegos"$'\n'
   cat > "$HDIR/default.nix" <<NIX
 { self, ... }: {
-  flake.nixosModules.host-$HOST = { ... }: {
+  flake.nixosModules.equipo-$HOST = { ... }: {
     imports = [
-      # Sistema base + escritorio + apps comunes + docker
-      self.nixosModules.profile-workstation
+      # Sistema + escritorio + apps comunes
+      self.nixosModules.perfil-completo
 ${nv}${game}    ];
 
     networking.hostName = "$HNAME";
 
     my.fastfetchLogo = ./fastfetch-logo.webp;
-
-    # Monitores (nombres de 'niri msg outputs'). Vacío = automático.
-    my.monitors = { };
+    # my.wallpaper = ./fondo.jpg;   # fondo de escritorio (copia la imagen a esta carpeta)
 ${DISKS}
     system.stateVersion = "$SV"; # NO cambiar
   };
@@ -163,7 +161,6 @@ NIX
   grep -qxF result .gitignore 2>/dev/null || echo result >> .gitignore
   git add -A
   ok "Host '$HOST' creado en $HDIR y añadido a git"
-  warn "Monitores: si quieres fijar resolución/posición, rellena my.monitors en $HDIR/default.nix (nombres de 'niri msg outputs')."
 }
 
 # ---------- build ----------
@@ -184,8 +181,8 @@ build_and_apply(){
 }
 
 # ---------- dotfiles ----------
-# foot, zsh, starship, git, vim, fastfetch y las capturas los gestiona
-# Home Manager (modules/home/*.nix): se aplican solos con nixos-rebuild.
+# zsh, starship, git, vim, fastfetch y los ajustes de GNOME los gestiona
+# Home Manager (modules/usuario/*.nix): se aplican solos con nixos-rebuild.
 install_dotfiles(){
   [ $DO_DOTS = 1 ] || return 0
   mkdir -p "$HOME/Pictures/Screenshots"
@@ -216,7 +213,7 @@ ok "Terminado."
 cat <<MSG
 Recuerda manualmente:
   • Iconos/apps: si alguna falta (ej. OBS), revisa el .desktop.
-  • Monitores: ajusta my.monitors en modules/hosts/$HOST/default.nix.
+  • Monitores: colócalos en Configuración > Pantallas de GNOME.
   • Steam: añade tu disco de juegos desde Steam > Ajustes > Almacenamiento.
   • Token de GitHub: está en KeePassXC.
   • Siguientes cambios:  sudo nixos-rebuild switch --flake ~/myNixOS#$HOST

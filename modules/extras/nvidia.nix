@@ -1,4 +1,4 @@
-# Extras: solo para los PCs que lo importan en su default.nix.
+# Driver de Nvidia. Solo en los PCs que lo importan.
 { ... }: {
   flake.nixosModules.extras-nvidia = { config, pkgs, ... }: {
     # Kernel estable: el último puede ir por delante del driver de Nvidia

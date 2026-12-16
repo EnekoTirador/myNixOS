@@ -1,0 +1,49 @@
+# Zsh + Starship gestionados por Home Manager.
+# Genera ~/.zshrc y ~/.zshenv (tu ~/.zshrc anterior queda como ~/.zshrc.hm-backup).
+# Autosugerencias, resaltado de sintaxis y autocompletado siguen viniendo del
+# sistema (modules/apps/terminal.nix), igual que antes.
+{ ... }: {
+  flake.nixosModules.usuario = { config, ... }: {
+    home-manager.users.${config.my.user} = { config, osConfig, ... }: {
+      programs.zsh = {
+        enable = true;
+
+        # Archivos en ~ (no en ~/.config/zsh) y el MISMO historial de siempre
+        dotDir = config.home.homeDirectory;
+        history.path = "${config.home.homeDirectory}/.zsh_history";
+
+        # El sistema ya hace compinit; así no se repite
+        enableCompletion = false;
+
+        shellAliases = {
+          l = "ls -l";
+        };
+
+        # Permite pegar comandos con comentarios (# ...)
+        setOptions = [ "INTERACTIVE_COMMENTS" ];
+
+        initContent = ''
+          # rebuild: aplica la config de este PC (su nombre viene de my.flakeName)
+          rebuild() {
+            sudo nixos-rebuild switch --flake ~/myNixOS#${osConfig.my.flakeName}
+          }
+
+          # Fastfetch al abrir la terminal (no dentro de nix-shell)
+          [[ -z $IN_NIX_SHELL ]] && fastfetch
+
+          # Saltos de palabras y borrado
+          bindkey '^[[1;5D' backward-word      # Ctrl+←
+          bindkey '^[[1;5C' forward-word       # Ctrl+→
+          bindkey '^H' backward-kill-word      # Ctrl+Backspace
+          bindkey '^[[3;5~' kill-word          # Ctrl+Supr
+          WORDCHARS=''${WORDCHARS//[\/.-]/}
+        '';
+      };
+
+      # Starship: Home Manager añade el "eval $(starship init zsh)" solo.
+      # Tu archivo de siempre, copiado tal cual a modules/home/files/starship.toml
+      programs.starship.enable = true;
+      xdg.configFile."starship.toml".source = ./files/starship.toml;
+    };
+  };
+}

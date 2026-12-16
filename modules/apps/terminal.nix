@@ -34,16 +34,8 @@
       psmisc
 
       # ── Sistema ─────────────────────────────────────────────
-      # Control de brillo
-      brightnessctl
-      # Portapapeles Wayland
+      # Portapapeles desde la terminal (wl-copy / wl-paste)
       wl-clipboard
-      # Captura de pantalla
-      grim
-      # Selección de área
-      slurp
-      # Anotar capturas
-      swappy
       # Monitor de sistema
       btop
       # Info del sistema

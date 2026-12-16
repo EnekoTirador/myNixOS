@@ -1,26 +1,24 @@
 {
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Paquetes y NixOS: rama ESTABLE (sale cada mayo y noviembre y solo recibe
+    # arreglos). Para pasar a la siguiente: cambia 26.11 aquí y en home-manager,
+    # y luego `nix flake update` + `rebuild`.
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
+    # Home Manager: tu configuración de usuario (~/.config, dotfiles...).
+    # Su rama release-XX.YY tiene que ser la MISMA versión que nixpkgs.
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";   # usa el mismo nixpkgs, no descarga otro
+    };
+
+    # Estructura del flake: cada .nix de modules/ se carga solo.
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
 
-    wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
-    wrapper-modules.inputs.nixpkgs.follows = "nixpkgs";
-
-    # Home Manager: gestiona la configuración del usuario (~/.config, dotfiles...)
-    # Rama master = la que va con nixos-unstable.
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      # Usa el MISMO nixpkgs que el sistema (no descarga otro distinto)
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # File manager Luciole
-    luciole.url = "github:noctalia-dev/luciole";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake
-    {inherit inputs;}
+    { inherit inputs; }
     (inputs.import-tree ./modules);
 }
