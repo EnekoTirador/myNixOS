@@ -6,7 +6,7 @@
 { ... }: {
   flake.nixosModules.apps-gui = { pkgs, ... }: {
     environment.systemPackages = with pkgs; [
-      firefox       # web browser
+      vivaldi       # web browser
       vesktop       # Discord
       obs-studio    # screen recording
       libreoffice   # office suite
