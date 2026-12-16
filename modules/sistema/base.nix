@@ -32,13 +32,7 @@
     console.keyMap = "es";
 
     # ── Red ───────────────────────────────────────────────────
-    networking.networkmanager.enable = true;
 
-    # ── Bluetooth ─────────────────────────────────────────────
-    hardware.bluetooth = {
-      enable = true;
-      powerOnBoot = true;
-    };
 
     # ── Usuario ───────────────────────────────────────────────
     users.users.${config.my.user} = {

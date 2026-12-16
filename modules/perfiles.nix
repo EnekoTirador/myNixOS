@@ -12,12 +12,11 @@
       ];
     };
 
-    # Escritorio: GNOME + apariencia (fuente, cursor) + gestor de archivos.
+    # Escritorio: GNOME + apariencia (fuente, cursor).
     perfil-escritorio = { ... }: {
       imports = with self.nixosModules; [
         escritorio-gnome
         escritorio-apariencia
-        escritorio-archivos
       ];
     };
 
