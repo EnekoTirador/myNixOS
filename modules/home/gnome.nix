@@ -20,6 +20,7 @@
           # ── Look ────────────────────────────────────────────
           "org/gnome/desktop/interface" = {
             color-scheme = "prefer-dark";
+            icon-theme = "Adwaita";
             cursor-theme = theme.cursor.name;
             cursor-size = theme.cursor.size;
             monospace-font-name = "${theme.font.name} ${toString theme.font.size}";
